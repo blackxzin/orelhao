@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orelhão</title>
+<script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:"Bricolage Grotesque Variable";src:url(/fonte/titulo.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible Next Variable";src:url(/fonte/texto.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--noite:#063a40;--fundo:#042a2f;--claro:#fbf7ea;--tinta:#0b2327;--sol:#ffc93c;--laranja:#ff6a13;--sai:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--noite);color:var(--claro);font:19px/1.45 "Atkinson Hyperlegible Next Variable",system-ui,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;transition:transform 160ms var(--sai),background-color 160ms}button:active{transform:scale(.97)}
+:focus-visible{outline:4px solid var(--sol);outline-offset:4px}
+.marca{position:absolute;left:40px;top:28px;margin:0;font:800 28px/1 "Bricolage Grotesque Variable",sans-serif;letter-spacing:-.03em;view-transition-name:marca}
+main{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 40px}
+#fone{background:none;padding:0;position:relative;grid-column:2;grid-row:1;height:100dvh;min-width:0;view-transition-name:fone}
+#fone:active{transform:none}#fone canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+#fone img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.conversa .longe,body:not(.conversa) .perto,.tem3d #fone img{display:none}.tem3d #fone canvas{display:block}
+.convite{grid-column:1;grid-row:1;align-self:center;padding:90px 0 60px}
+h1{margin:0;font:800 clamp(46px,6.3vw,104px)/.94 "Bricolage Grotesque Variable",sans-serif;letter-spacing:-.045em;text-wrap:balance}
+.convite p{margin:26px 0 0;max-width:27em;font-size:23px;line-height:1.4}
+#comecar{margin-top:36px;padding:22px 38px;border-radius:99px;background:var(--sol);color:var(--tinta);font-size:25px;font-weight:700}
+#exemplos{margin:44px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#exemplos button{text-align:left;padding:13px 22px;background:#0d525a;border-radius:22px 22px 22px 4px}
+.papo,.janela{display:none}
+.conversa main{grid-template-columns:minmax(340px,5fr) minmax(0,8fr);gap:36px;padding:0 36px 0 40px}
+.conversa .convite{display:none}
+.conversa #fone{grid-column:1;grid-row:1;height:min(46dvh,460px);margin-top:44px}
+.conversa #fone canvas{mask-image:linear-gradient(#000 84%,transparent)}
+.conversa .papo{display:flex;flex-direction:column;grid-column:1;grid-row:1;margin-top:calc(min(46dvh,460px) + 52px);padding-bottom:28px;gap:12px;min-width:0}
+#agora{margin:0;text-align:center;font:700 30px/1.1 "Bricolage Grotesque Variable",sans-serif;letter-spacing:-.025em}
+.balao{margin:0;padding:15px 20px;font-size:20px;line-height:1.35;overflow-wrap:anywhere;max-width:92%}
+#fala{background:var(--claro);color:var(--tinta);border-radius:24px 24px 24px 5px;align-self:flex-start}
+#voce{background:#0d6a72;border-radius:24px 24px 5px 24px;align-self:flex-end}
+#aviso{margin:0;color:var(--sol);text-align:center}#aviso:empty{display:none}
+form{display:flex;gap:6px;margin-top:auto;background:var(--fundo);border-radius:99px;padding:6px}
+form:focus-within{outline:4px solid var(--sol);outline-offset:2px}
+input{flex:1;min-width:0;border:0;background:none;padding:12px 20px;outline:0}input:focus-visible{outline:0}input::placeholder{color:#b4d0d1;opacity:1}
+form button{background:var(--sol);color:var(--tinta);font-weight:700;padding:12px 24px;border-radius:99px}
+.conversa .janela{display:block;grid-column:2;grid-row:1;align-self:center;min-width:0;position:relative;view-transition-name:janela}
+.moldura{background:var(--claro);color:var(--tinta);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px #001a1e99}
+.barra{display:flex;justify-content:space-between;gap:20px;padding:14px 22px;font-size:17px}.barra b::first-letter{text-transform:uppercase}
+.vidro{position:relative;aspect-ratio:1024/700;background:#dfe9e4;overflow:hidden}
+.vidro img{width:100%;height:100%;display:block}.vidro img:not([src]){visibility:hidden}
+#vazio{position:absolute;inset:0;margin:0;display:grid;place-content:center;text-align:center;padding:12%;font:700 32px/1.15 "Bricolage Grotesque Variable",sans-serif;letter-spacing:-.02em;text-wrap:balance}
+#alvo{position:absolute;inset:0;pointer-events:none;opacity:0;transition:transform 260ms cubic-bezier(.77,0,.175,1),opacity 160ms}
+#alvo::before{content:"";position:absolute;width:54px;height:54px;margin:-27px;border:7px solid var(--laranja);border-radius:50%}
+#conferir{position:absolute;right:-12px;bottom:-26px;width:min(440px,72%);background:var(--sol);color:var(--tinta);padding:24px 26px 26px;border-radius:20px;box-shadow:0 24px 50px #001a1eaa;transition:transform 280ms var(--sai),opacity 200ms}
+@starting-style{#conferir{opacity:0;transform:translateY(24px)}}
+#conferir h2{margin:0 0 12px;font:800 30px/1 "Bricolage Grotesque Variable",sans-serif;letter-spacing:-.03em}
+#dados{margin:0;display:grid;gap:7px}#dados dt{font-size:15px;line-height:1.2}#dados dd{margin:0 0 4px;font-size:19px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#conferir p{margin:14px 0 0;padding:13px 18px;background:var(--tinta);color:var(--claro);border-radius:14px;font-size:20px}
+@media(max-height:760px) and (min-width:861px){.convite p{margin-top:18px;font-size:20px}#comecar{margin-top:24px;padding:18px 32px}#exemplos{margin-top:26px}.conversa #fone{height:38dvh}.conversa .papo{margin-top:calc(38dvh + 52px)}h1{font-size:clamp(44px,5.6vw,80px)}}
+@media(max-width:860px){.marca{left:20px;top:20px}main,.conversa main{grid-template-columns:minmax(0,1fr);padding:0 20px;gap:0;align-content:start}
+#fone{grid-column:1;grid-row:1;height:44dvh;margin-top:44px}.convite{grid-row:2;padding:6px 0 36px}.convite p{font-size:20px;margin-top:16px}#comecar{width:100%;margin-top:24px}#exemplos{margin-top:24px}
+.conversa #fone{height:32dvh}.conversa .papo{grid-row:2;margin-top:10px;padding-bottom:20px}.conversa .janela{grid-column:1;grid-row:3;padding-bottom:28px}form{margin-top:8px}
+#conferir{position:static;width:auto;margin-top:14px}.barra span{display:none}#vazio{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+::view-transition-group(*){animation-duration:420ms;animation-timing-function:cubic-bezier(.77,0,.175,1)}
+</style>
+<body data-estado="desligado">
+<p class="marca">Orelhão</p>
+<main>
+  <button id="fone" aria-label="Começar a conversa"><canvas id="cena" aria-hidden="true"></canvas><img class="longe" src="/orelhao-longe.webp" alt=""><img class="perto" src="/orelhao-perto.webp" alt=""></button>
+  <section class="convite">
+    <h1>Fale. Ele resolve na internet.</h1>
+    <p>O Orelhão abre o site, preenche por você e lê tudo em voz alta antes de enviar.</p>
+    <button id="comecar">Começar a falar</button>
+    <ul id="exemplos" aria-label="Exemplos do que pedir"><li><button>Quero marcar uma consulta com o clínico geral</button></li><li><button>Minha conta de luz veio muito cara</button></li></ul>
+  </section>
+  <section class="papo" aria-label="Conversa">
+    <p id="agora" role="status">Pode falar</p>
+    <p id="voce" class="balao" aria-label="Você disse" hidden></p>
+    <p id="fala" class="balao" aria-live="polite">Oi! O que você precisa resolver hoje?</p>
+    <p id="aviso" role="alert"></p>
+    <form><input id="texto" aria-label="Escrever em vez de falar" placeholder="Ou escreva aqui" autocomplete="off" maxlength="500"><button>Enviar</button></form>
+  </section>
+  <section class="janela" aria-label="O que o Orelhão está fazendo">
+    <div class="moldura"><div class="barra"><b id="lugar">Nenhum site aberto</b><span>Nada é enviado sem você autorizar</span></div>
+      <div class="vidro"><img id="img" alt="Página que o Orelhão está usando"><p id="vazio">O site aparece aqui assim que você pedir algo</p><div id="alvo"></div></div></div>
+    <div id="conferir" hidden><h2>Está tudo certo?</h2><dl id="dados"></dl><p>Diga: <b>pode enviar</b></p></div>
+  </section>
+</main>
+<script type="module">
+const $ = i => document.getElementById(i)
+const FRASES = { livre: 'Pode falar', ouvindo: 'Estou ouvindo', pensando: 'Um instante', falando: 'Orelhão falando' }
+let cabine
+// Sem 3D disponível, fica o desenho que já está na página.
+import('/cabine.js').then(m => { cabine = m.montar($('cena')); cabine.estado(document.body.dataset.estado); document.body.classList.add('tem3d') }).catch(e => console.warn('sem 3D:', e.message))
+const avisar = t => { $('aviso').textContent = t }
+const entrar = e => { e.hidden = false; e.animate([{ opacity: 0, transform: 'translateY(10px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240, easing: 'cubic-bezier(.23,1,.32,1)' }) }
+let ligado = false, servidor = 'livre', fila = [], tocando = false, som, mic, medidor, gravando = null
+const mostrar = e => { document.body.dataset.estado = e; cabine?.estado(e); $('agora').textContent = FRASES[e]; $('fone').setAttribute('aria-label', FRASES[e]) }
+
+function seguir () {
+  if (!ligado || tocando) return
+  const f = fila.shift()
+  if (f) {
+    tocando = true; parar(false); entrar($('fala')); $('fala').textContent = $('conferir').hidden ? f.texto : f.texto.replace(/^Antes de enviar, confira\..*(Se estiver tudo certo.*)$/, 'Confira os dados. $1'); mostrar('falando')
+    som.src = f.audio; const fim = () => { som.onended = som.onerror = null; tocando = false; seguir() }
+    som.onended = som.onerror = fim; som.play().catch(e => { if (e.name !== 'AbortError') fim() }); return
+  }
+  if (servidor === 'pensando') return mostrar('pensando')
+  mostrar(servidor); if (mic) escutar()
+}
+
+// Percebe sozinho quando a pessoa começou e terminou de falar.
+function escutar () {
+  if (gravando) return
+  const g = new MediaRecorder(mic), pedacos = [], dados = new Float32Array(medidor.fftSize)
+  let ruido = .008, inicio = 0, silencio = 0, t0 = performance.now(), enviar = false
+  g.ondataavailable = e => pedacos.push(e.data)
+  g.onstop = async () => {
+    clearInterval(relogio); if (gravando?.g === g) gravando = null
+    if (!enviar) return
+    mostrar('pensando')
+    try { const r = await fetch('/ouvir', { method: 'POST', body: new Blob(pedacos) }); if (!r.ok || !await r.text()) throw 0 } catch { avisar('Não consegui ouvir. Fale de novo.'); seguir() }
+  }
+  const relogio = setInterval(() => {
+    medidor.getFloatTimeDomainData(dados)
+    const nivel = Math.sqrt(dados.reduce((s, x) => s + x * x, 0) / dados.length), agora = performance.now()
+    cabine?.nivel(Math.min(1, nivel * 9))
+    if (nivel > Math.max(.015, ruido * 3)) { inicio ||= agora; silencio = 0 } else { ruido = ruido * .95 + nivel * .05; silencio ||= agora }
+    if (inicio && silencio && agora - silencio > 1500) { enviar = silencio - inicio > 200; g.stop(); if (!enviar) setTimeout(seguir) } else if (!inicio && agora - t0 > 20000) { g.stop(); setTimeout(seguir) } else if (agora - t0 > 60000) { enviar = true; g.stop() }
+  }, 60)
+  gravando = { g, parar: e => { enviar = e; if (g.state !== 'inactive') g.stop() } }; g.start()
+}
+// Quem já entendeu não precisa esperar a fala acabar.
+function calar () { fila = []; if (tocando) { som.pause(); som.onended = som.onerror = null; tocando = false } }
+function parar (enviar) { gravando?.parar(enviar); if (!enviar) gravando = null }
+
+async function ligar () {
+  if (ligado) return
+  ligado = true; som = new Audio()
+  const abrir = () => document.body.classList.add('conversa')
+  document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(abrir) : abrir()
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    const c = new AudioContext(); medidor = c.createAnalyser(); medidor.fftSize = 1024; c.createMediaStreamSource(mic).connect(medidor)
+  } catch { mic = null; avisar('Sem microfone. Você pode escrever aqui embaixo.') }
+  seguir()
+}
+$('comecar').onclick = ligar
+for (const b of document.querySelectorAll('#exemplos button')) b.onclick = () => dizer(b.textContent)
+$('fone').onclick = () => { if (!ligado) ligar(); else if (tocando) { calar(); seguir() } else parar(true) }
+document.querySelector('form').onsubmit = e => { e.preventDefault(); const t = $('texto').value.trim(); if (t) dizer(t) }
+async function dizer (t) {
+  await ligar(); calar(); parar(false)
+  const r = await fetch('/escrever', { method: 'POST', body: t }).catch(() => null)
+  if (r?.ok) $('texto').value = ''; else { avisar('Ainda estou trabalhando. Espere um instante.'); seguir() }
+}
+new EventSource('/eventos').onmessage = m => {
+  const e = JSON.parse(m.data)
+  if (e.tipo === 'tela' && servidor !== 'livre') { $('img').src = 'data:image/jpeg;base64,' + e.img; $('vazio').hidden = true }
+  if (e.tipo === 'alvo') { $('alvo').style.transform = `translate(${e.x * 100}%,${e.y * 100}%)`; $('alvo').style.opacity = 1; clearTimeout($('alvo').t); $('alvo').t = setTimeout(() => { $('alvo').style.opacity = 0 }, 1400) }
+  if (e.tipo === 'acao' && e.acao.acao === 'abrir') $('lugar').textContent = e.acao.site
+  if (e.tipo === 'pessoa') { avisar(''); $('voce').textContent = e.texto; entrar($('voce')); $('conferir').hidden = true }
+  if (e.tipo === 'confirmar') { $('dados').replaceChildren(...e.itens.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; return [a, b] })); $('conferir').hidden = false }
+  if (e.tipo === 'fala') { fila.push(e); seguir() }
+  if (e.tipo === 'estado') { servidor = e.estado; seguir() }
+}
+</script>
+</body>
+</html>
